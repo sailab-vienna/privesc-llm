@@ -5,6 +5,7 @@ import pytest
 
 from src.config import _DEFAULT_RL_GENERATORS
 from src.evaluation import analyze
+from src.evaluation.analysis import plotting
 from src.evaluation.analysis.summary import (
     create_timing_distribution_table,
     create_timing_summary_table,
@@ -158,6 +159,17 @@ def test_expected_cost_per_successful_root_uses_requested_budget() -> None:
     assert at_20["expected_cost_per_root"] == pytest.approx(4.0)
     assert at_60["success_rate"] == pytest.approx(0.5)
     assert at_60["expected_cost_per_root"] == pytest.approx(2.0)
+
+
+@pytest.mark.parametrize("backend", ["agg", "pgf"])
+def test_plot_currency_labels_preserve_precision_and_escape_tex(monkeypatch, backend):
+    monkeypatch.setattr(plotting.plt, "get_backend", lambda: backend)
+    for value, label in [(0.2, "$0.20"), (0.02, "$0.020"), (0.002, "$0.0020")]:
+        expected = rf"$\text{{\{label}}}$" if backend == "pgf" else label
+        assert plotting._format_currency(value) == expected
+    label = "$0.00"
+    expected = rf"$\text{{\{label}}}$" if backend == "pgf" else label
+    assert plotting._format_currency(0, decimals=2) == expected
 
 
 def test_expected_cost_per_successful_root_prefers_budgeted_cost_columns() -> None:

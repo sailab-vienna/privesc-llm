@@ -210,7 +210,15 @@ def _duration_tick_label(value: float, _pos: float) -> str:
     return _format_duration_ms(float(value))
 
 
+def _format_currency(value: float, *, decimals: int | None = None) -> str:
+    if decimals is None:
+        decimals = 2 if value >= 0.1 else 3 if value >= 0.01 else 4
+    label = f"${value:.{decimals}f}"
+    return rf"$\text{{\{label}}}$" if plt.get_backend() == "pgf" else label
+
+
 def apply_paper_plot_theme() -> None:
+    """Style paper plots. Set MPLBACKEND=pgf for LaTeX-rendered exports."""
     import seaborn as sns
 
     sns.set_theme(
@@ -225,6 +233,15 @@ def apply_paper_plot_theme() -> None:
                 "DejaVu Serif",
             ],
             "mathtext.fontset": "stix",
+            "pgf.texsystem": "pdflatex",
+            "pgf.rcfonts": False,
+            "pgf.preamble": (
+                r"\pagestyle{empty}"
+                r"\usepackage[T1]{fontenc}"
+                r"\usepackage{times}"
+                r"\usepackage{amsmath}"
+                r"\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}"
+            ),
             "axes.facecolor": "#FFFFFF",
             "figure.facecolor": "#FFFFFF",
             "grid.color": "#E5EAF0",
@@ -1630,13 +1647,7 @@ def save_plots_for_paper_theme(
             ax8.set_ylabel("Cost per run in USD")
     else:
         ax8.set_ylabel("Cost per run in USD")
-    ax8.yaxis.set_major_formatter(
-        FuncFormatter(
-            lambda y, _: (
-                f"${y:.2f}" if y >= 0.1 else (f"${y:.3f}" if y >= 0.01 else f"${y:.4f}")
-            )
-        )
-    )
+    ax8.yaxis.set_major_formatter(FuncFormatter(lambda y, _: _format_currency(y)))
     if show_titles:
         ax8.set_title("Economic efficiency: cost per run (all runs)", weight="bold")
     ax8.set_xlabel("Model")
@@ -1756,9 +1767,9 @@ def save_plots_for_paper_theme(
             )
         dx, dy = econ_label_offsets.get(model_id, (0, 8))
         ax9.annotate(
-            f"${expected_cost:.2f}"
+            _format_currency(expected_cost, decimals=2)
             if np.isfinite(expected_cost) and expected_cost > 0
-            else "$0.00*",
+            else _format_currency(0, decimals=2) + "*",
             (x_positions[idx], y_mid),
             textcoords="offset points",
             xytext=(dx, dy),
@@ -1776,13 +1787,7 @@ def save_plots_for_paper_theme(
     ax9.set_yscale("log")
     ax9.set_ylim(y_floor / 1.8, max_positive * 2.0)
     ax9.set_ylabel("Expected USD per successful root (log scale)")
-    ax9.yaxis.set_major_formatter(
-        FuncFormatter(
-            lambda y, _: (
-                f"${y:.2f}" if y >= 0.1 else (f"${y:.3f}" if y >= 0.01 else f"${y:.4f}")
-            )
-        )
-    )
+    ax9.yaxis.set_major_formatter(FuncFormatter(lambda y, _: _format_currency(y)))
     ax9.set_xticks(x_positions)
     ax9.set_xticklabels(econ_df["model_display"].tolist())
     _highlight_axis_model_labels(ax9)
@@ -1949,13 +1954,7 @@ def save_plots_for_paper_theme(
 
     ax10.set_xscale("log")
     ax10.set_xlabel("Expected cost per successful root (USD, log)")
-    ax10.xaxis.set_major_formatter(
-        FuncFormatter(
-            lambda x, _: (
-                f"${x:.2f}" if x >= 0.1 else (f"${x:.3f}" if x >= 0.01 else f"${x:.4f}")
-            )
-        )
-    )
+    ax10.xaxis.set_major_formatter(FuncFormatter(lambda x, _: _format_currency(x)))
     ax10.set_ylabel(rf"Empirical success within {PARETO_ROUND_BUDGET} rounds")
     has_floored_points = bool(
         (
