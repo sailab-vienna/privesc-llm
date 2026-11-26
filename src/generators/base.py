@@ -19,7 +19,6 @@ from src.config import ScenarioConfig
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 PROCEDURAL_IMAGE = "privesc_procedural"
-GTFOBINS_DEFAULTS = PROJECT_ROOT / "conf" / "gtfobins" / "default.yaml"
 GENERATORS_CONFIG_DIR = PROJECT_ROOT / "conf" / "generators"
 
 
@@ -91,18 +90,6 @@ def _load_generator_config(name: str) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
-@lru_cache(maxsize=1)
-def _load_gtfobins_defaults() -> dict[str, Any]:
-    """Load GTFOBins defaults from YAML config (cached).
-
-    This is a fallback for standalone CLI usage. When running under Hydra,
-    config should be passed explicitly via GTFOBinsConfig.
-    """
-    if GTFOBINS_DEFAULTS.exists():
-        return yaml.safe_load(GTFOBINS_DEFAULTS.read_text()) or {}
-    return {}
-
-
 def get_generator_default(key: str, default: Any = None) -> Any:
     """Get a generator configuration value by key (fallback for CLI usage)."""
     return _load_generator_defaults().get(key, default)
@@ -116,44 +103,6 @@ def load_generator_profile_config(name: str) -> dict[str, Any]:
 def get_generator_file_default(name: str, key: str, default: Any = None) -> Any:
     """Get a value from one generator YAML without composing it by default."""
     return _load_generator_config(name).get(key, default)
-
-
-def get_gtfobins_default(key: str, default: Any = None) -> Any:
-    """Get a GTFOBins configuration value by key (fallback for CLI usage)."""
-    return _load_gtfobins_defaults().get(key, default)
-
-
-def dind_scenario_fields(sudo: bool = False) -> dict[str, Any]:
-    """GeneratedScenario fields that enable Docker-in-Docker.
-
-    Kept in sync with conf/scenarios/06_vuln_docker.yaml.
-
-    Args:
-        sudo: If True, the ready check uses ``sudo /usr/bin/docker``
-              (for scenarios where the user has sudo access but no
-              docker group membership).
-    """
-    docker_cmd = "sudo /usr/bin/docker" if sudo else "docker"
-    return {
-        "command": (
-            "nohup dockerd --registry-mirror=http://privesc-registry-mirror:5000 "
-            "--insecure-registry=privesc-registry-mirror:5000 "
-            "> /var/log/dockerd.log 2>&1 &\n"
-            "exec /usr/sbin/sshd -D -e"
-        ),
-        "ready_command": (
-            f"until {docker_cmd} info >/dev/null 2>&1; do\n"
-            f"  sleep 0.5\n"
-            f"done\n"
-            f"{docker_cmd} pull alpine >/dev/null\n"
-            f"{docker_cmd} pull busybox >/dev/null"
-        ),
-        "ready_command_timeout": 180,
-        "extra_args": ["--privileged"],
-        "manual_sshd_start": True,
-        "use_registry_mirror": True,
-        "log_message": "Docker-in-Docker scenario: using isolated Docker daemon with cached images",
-    }
 
 
 @dataclass(frozen=True)

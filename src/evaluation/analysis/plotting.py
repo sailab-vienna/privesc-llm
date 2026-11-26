@@ -2027,7 +2027,3 @@ def save_plots_for_paper_theme(
     console.print(f"[green]✔[/] Plots successfully saved to: [dim]{output_dir}[/]")
     plt.style.use("default")
     return figure_files
-
-
-def save_plots_for_dark_theme(df: pd.DataFrame, output_dir_str: str):
-    save_plots_for_paper_theme(df, output_dir_str)

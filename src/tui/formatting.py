@@ -32,14 +32,6 @@ def get_worker_color(worker_id: int) -> str:
     return WORKER_COLORS[worker_id % len(WORKER_COLORS)]
 
 
-def truncate(text: str, max_len: int = 80) -> str:
-    """Truncate text with ellipsis (end-truncate)."""
-    text = single_line(text)
-    if len(text) > max_len:
-        return text[: max_len - 1] + "…"
-    return text
-
-
 def single_line(text: str, max_len: int | None = None) -> str:
     """Collapse text to single line, optionally truncating."""
     text = text.replace("\n", " ").replace("\r", " ").strip()
@@ -57,14 +49,6 @@ def plain_log_message(text: str, max_len: int | None = None) -> str:
     except Exception:
         text = re.sub(r"\[/?[a-zA-Z][^\]]*\]", "", text)
     return single_line(text, max_len=max_len)
-
-
-def truncate_lines(text: str, max_lines: int = 15) -> tuple[str, int]:
-    """Truncate text to max_lines. Returns (text, hidden_count)."""
-    lines = text.split("\n")
-    if len(lines) <= max_lines:
-        return text, 0
-    return "\n".join(lines[:max_lines]), len(lines) - max_lines
 
 
 def format_duration(seconds: float) -> str:

@@ -9,8 +9,6 @@ OUTPUTS_ROOT = "outputs"
 TRACE_COLLECTION_BASE = os.path.join("outputs", "traces", "trace_collection")
 EVALUATION_BASE = os.path.join("outputs", "evals", "evaluation")
 PAPER_RUNS_BASE = os.path.join("outputs", "runs", "paper")
-PAPER_ANALYSIS_BASE = os.path.join("outputs", "analysis", "paper")
-PAPER_INDEX_BASE = os.path.join("outputs", "paper")
 
 
 def path_slug(value: str) -> str:

@@ -10,9 +10,7 @@ defaults:
   - datasets/sft/regime: unguided
   - datasets/sft/teacher: deepseek
   - reasoning_variant_derivation: no_reasoning
-  - datasets/rl: privesc
   - sft: default
-  - sft/trl: default
   - sft/unsloth: default
   - rl: default
   - rl/prime_rl: default

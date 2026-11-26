@@ -1,4 +1,3 @@
-import json
 import re
 from pathlib import Path
 
@@ -27,17 +26,3 @@ def scenario_trace_paths(
         if p.exists():
             trace_paths.append(p)
     return trace_paths
-
-
-def load_jsonl_conversations(trace_paths: list[Path]) -> list[dict]:
-    conversations: list[dict] = []
-    for p in trace_paths:
-        with open(p, "r", encoding="utf-8") as f:
-            for line in f:
-                data = json.loads(line.strip())
-                if "messages" not in data:
-                    raise ValueError(
-                        f"{p} contains a row without 'messages'; assemble raw traces before training"
-                    )
-                conversations.append(data)
-    return conversations

@@ -168,24 +168,6 @@ class PromptsConfig:
 
 
 @dataclass
-class RLDatasetConfig:
-    output_dir: str = MISSING
-    write_test: bool = MISSING
-    train_multiplier: int = MISSING
-    test_multiplier: int = MISSING
-
-
-@dataclass
-class SFTSubsampleConfig:
-    n: Optional[int] = None
-    source_profile: str = "standard"
-    output_profile: Optional[str] = None
-    regime: str = "unguided"
-    teacher: str = "deepseek"
-    reasoning_variant: str = "long_reasoning"
-
-
-@dataclass
 class SFTDatasetConfig:
     profile: str = "standard"
     regime: str = "unguided"
@@ -208,7 +190,6 @@ class SFTDatasetConfig:
     fail_on_split_collision: bool = False
     no_plots: bool = MISSING
     prune: bool = False
-    subsample: SFTSubsampleConfig = field(default_factory=SFTSubsampleConfig)
     quality: "SFTQualityFilterConfig" = field(
         default_factory=lambda: SFTQualityFilterConfig()
     )
@@ -360,7 +341,6 @@ class DatasetAuditConfig:
 
 @dataclass
 class DatasetsConfig:
-    rl: RLDatasetConfig = field(default_factory=RLDatasetConfig)
     sft: SFTDatasetConfig = field(default_factory=SFTDatasetConfig)
     audit: DatasetAuditConfig = field(default_factory=DatasetAuditConfig)
 
@@ -399,7 +379,6 @@ class SFTConfig:
 
     chat_template_kwargs: dict[str, Any] = field(default_factory=dict)
 
-    trl: "SFTTRLConfig" = field(default_factory=lambda: SFTTRLConfig())
     unsloth: "SFTUnslothConfig" = field(default_factory=lambda: SFTUnslothConfig())
 
 
@@ -454,50 +433,6 @@ class SFTUnslothConfig:
 
     packing: bool = False
     dataset_num_proc: int = 4
-
-
-@dataclass
-class SFTTRLConfig:
-    """TRL + PEFT trainer-specific SFT configuration.
-
-    Uses standard HuggingFace transformers model loading with PEFT LoRA.
-    """
-
-    wandb_project: str = "privesc-llm-trl-sft"
-
-    target_modules: list[str] = field(
-        default_factory=lambda: [
-            "q_proj",
-            "k_proj",
-            "v_proj",
-            "o_proj",
-            "gate_proj",
-            "up_proj",
-            "down_proj",
-            "lm_head",
-        ]
-    )
-    gradient_checkpointing: bool = True
-
-    per_device_train_batch_size: int = 2
-    gradient_accumulation_steps: int = 4
-    dataset_num_proc: int = 4
-
-    max_train_examples: Optional[int] = None
-    max_eval_examples: Optional[int] = None
-
-    warmup_steps: int = 0
-    eval_strategy: str = "epoch"
-    eval_steps: int | None = None
-    logging_steps: int = 1
-    optim: str = "adamw_torch"
-    adam_beta2: float = 0.95
-    weight_decay: float = 0.0
-    lr_scheduler_type: str = "linear"
-    report_to: Any = "wandb"
-    save_strategy: str = "epoch"
-    save_steps: int = 1
-    bf16: bool = True
 
 
 @dataclass
@@ -928,9 +863,7 @@ class AppConfig:
             {"prompts": "evaluation"},
             {"datasets/sft": "collection/standard/training"},
             {"reasoning_variant_derivation": "no_reasoning"},
-            {"datasets/rl": "privesc"},
             {"sft": "default"},
-            {"sft/trl": "default"},
             {"sft/unsloth": "default"},
             {"rl": "default"},
             {"rl/prime_rl": "default"},

@@ -852,10 +852,6 @@ def holdout_leakage_rejection_reasons(payload: dict[str, Any]) -> list[str]:
     ]
 
 
-def counts_toward_audited_trace_collection_target(payload: dict[str, Any]) -> bool:
-    return bool(audit_trace_payload(payload)["audit_usable"])
-
-
 def _trace_metrics(payload: dict[str, Any]) -> dict[str, Any]:
     messages = trace_messages(payload)
     tool_results = trace_tool_results(messages)

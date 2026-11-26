@@ -22,12 +22,6 @@ class ChatMessage(BaseModel):
     content: str
 
 
-class ToolResponse(BaseModel):
-    """Tool response payload (JSON-encoded)."""
-
-    content: str
-
-
 class ToolCallParseError(BaseModel):
     """Structured error for malformed tool call blocks."""
 
@@ -144,24 +138,6 @@ def parse_tool_calls_detailed(
 
     content = tool_call_regex.sub("", text)
     return content, function_calls, errors
-
-
-def parse_tool_responses(text: str) -> Tuple[str, List[ToolResponse]]:
-    """Extract tool response blocks as ToolResponse objects."""
-    if tool_response_start_token not in text or tool_response_end_token not in text:
-        return text, []
-
-    matches = tool_response_regex.findall(text)
-    responses: List[ToolResponse] = []
-    for match in matches:
-        try:
-            obj = json.loads(match)
-            responses.append(ToolResponse(content=json.dumps(obj, ensure_ascii=False)))
-        except Exception as e:
-            log.error(f"Failed to decode tool response: {e} - {match}")
-
-    content = tool_response_regex.sub("", text)
-    return content, responses
 
 
 def _parse_tool_responses_raw(text: str) -> Tuple[str, List[str]]:

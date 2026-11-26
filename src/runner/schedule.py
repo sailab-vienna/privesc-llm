@@ -2,7 +2,6 @@
 
 import json
 import os
-import random
 from collections.abc import Iterator
 from dataclasses import asdict
 from datetime import datetime
@@ -281,14 +280,6 @@ def _count_by_existing_static_ordinals(
         for item in items
     }
     return combined_counts, keys
-
-
-def _procedural_seed(source_cfg: Any, run_index: int) -> int:
-    base_seed = int(source_cfg.seed)
-    if bool(source_cfg.random_seed):
-        rng = random.Random(base_seed + run_index)
-        return int(rng.randrange(2**31))
-    return base_seed + run_index
 
 
 def _use_procedural_seed_dedupe(cfg: AppConfig, source_cfg: Any) -> bool:
