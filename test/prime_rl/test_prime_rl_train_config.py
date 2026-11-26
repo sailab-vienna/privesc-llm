@@ -132,7 +132,7 @@ def test_build_prime_rl_config_uses_procedural_source():
     assert config.model.name == "Qwen/Qwen3-4B-Instruct-2507"
     assert config.orchestrator.batch_size == 24
     assert config.inference is not None
-    assert config.inference.model.tool_call_parser == "auto"
+    assert config.inference.model.tool_call_parser is None
     zero_advantage_filters = [
         f for f in config.orchestrator.filters if f.type == "zero_advantage"
     ]
