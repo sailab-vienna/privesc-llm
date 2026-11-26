@@ -59,7 +59,8 @@ Paper-facing submodules:
 - `external/chainreactor`: symbolic-planning baseline
 - `external/.powerlifted-src`: planner build for ChainReactor
 
-Apply the local patches after initializing submodules:
+Apply the local patches after initializing submodules. The Prime-RL step resets
+`external/prime-rl` to its pinned commit, so local changes there are lost.
 
 ```bash
 bash scripts/apply_benchmark_patch.sh
