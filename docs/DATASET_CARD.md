@@ -113,8 +113,9 @@ regime-specific overlays in `guided.yaml` and `unguided.yaml`.
 
 ## Leakage Audit (Assembled Dataset)
 
-The released audit verifies disjoint procedural profiles and zero model-visible
-solution-marker hits across 13,200 examples using 14 marker phrases. The audit
+The released audit shows that the training and holdout profiles do not overlap.
+It also searches the 13,200 examples for 14 phrases that would reveal solution
+hints and finds none in model-visible text. The audit
 results and holdout tables are included in `leakage_audit/` in the data artifact.
 
 ## Schema

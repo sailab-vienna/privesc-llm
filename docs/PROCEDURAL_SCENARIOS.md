@@ -21,8 +21,8 @@ Generator behavior is config-driven:
   with `conf/experiment/audit/split_leakage.yaml`.
 
 The docs intentionally summarize the split policy rather than duplicating the
-full allowlists. Reviewers should treat the checked-in configs as the auditable
-definition of the exact experiment surfaces.
+full allowlists. Reviewers should treat the checked-in configs as the exact
+definition of each experiment.
 
 ## Generator Families
 

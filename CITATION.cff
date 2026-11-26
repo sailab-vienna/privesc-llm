@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite our paper."
+title: "PrivEsc-LLM"
+repository-code: "https://github.com/sailab-vienna/privesc-llm"
+license: MIT
+authors:
+  - family-names: Normann
+    given-names: Philipp
+  - family-names: Happe
+    given-names: Andreas
+  - family-names: Cito
+    given-names: Jürgen
+  - family-names: Arp
+    given-names: Daniel
+preferred-citation:
+  type: conference-paper
+  title: "Towards Reliable Local Security Agents: Verifiable Post-Training for Linux Privilege Escalation"
+  authors:
+    - family-names: Normann
+      given-names: Philipp
+    - family-names: Happe
+      given-names: Andreas
+    - family-names: Cito
+      given-names: Jürgen
+    - family-names: Arp
+      given-names: Daniel
+  collection-title: "Proceedings of the 42nd Annual Computer Security Applications Conference (ACSAC)"
+  year: 2026
+  month: 12
+  url: "https://arxiv.org/abs/2603.17673"

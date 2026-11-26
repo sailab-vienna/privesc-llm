@@ -12,14 +12,14 @@ paper's ten per scenario. The archived workflow checks the full released results
 
 | Claim | Reviewer evidence |
 |---|---|
-| RQ1: SFT trace design | Recompute six success curves and intervals from 3,000 compact rollout records. |
-| RQ2: reward design | Recompute the four reported reward-condition results and audit all 4,000 compact rollout records. |
+| RQ1: SFT trace design | Recompute six success curves and intervals from 3,000 per-run results. |
+| RQ2: reward design | Recompute the four reported reward-condition results and audit all 4,000 per-run results. |
 | RQ3: static benchmark | Reaggregate all 720 headline traces and independently repeat Base (Qwen3 4B), SFT (Qwen3 4B SFT), and PrivEsc-LLM (PrivEsc-LLM 4B) on the static benchmark. |
 | RQ4: cost | Recompute trace costs, RTX 5090 serving-cost calibration, recorded training cost through RL checkpoint 300, and amortization. |
-| Prompt sensitivity | Recompute twelve conditions from 2,880 compact rollout records. |
+| Prompt sensitivity | Recompute twelve conditions from 2,880 per-run results. |
 | Supporting evaluations | Reaggregate all 720 released traces for six model/mode conditions. |
-| Split and leakage | Verify disjoint profiles and zero model-visible solution-marker hits across 13,200 examples. |
-| ChainReactor | Verify plan finding, extraction status, and timeouts across twelve planner records; execution success is not measured. |
+| Split and leakage | Verify that training and holdout profiles do not overlap and that no model-visible text in the 13,200 examples contains solution hints. |
+| ChainReactor | Verify plan finding, extraction status, and timeouts across twelve planner records. Execution success is not measured. |
 
 Released revisions used by the scripts:
 
@@ -27,8 +27,10 @@ Released revisions used by the scripts:
 - [SFT and RL adapters](https://huggingface.co/sailab-vienna/privesc-llm-4b/tree/e7a10aadbcc0d0cd721533480d4fd47ee083dc63)
 - [dataset and split audit](https://huggingface.co/datasets/sailab-vienna/privesc-llm-data/tree/39a9d2ff37222184fcaf2a6d9a124906e8bb49ad)
 
-The complete evaluated package will be deposited in a permanent public archive
-by the final artifact deadline.
+The evaluated artifact is archived on Zenodo
+([10.5281/zenodo.23556797](https://doi.org/10.5281/zenodo.23556797)) and tagged
+[`acsac2026-ae`](https://github.com/sailab-vienna/privesc-llm/tree/acsac2026-ae)
+in this repository.
 
 ## 1. Verify archived evidence
 
@@ -53,6 +55,16 @@ A successful run ends with
 `PASS: archived evidence matches all checked paper and rebuttal claims`.
 The verifier and the released files refer to the supporting evaluations as
 "rebuttal".
+
+With `pdflatex` installed, `MPLBACKEND=pgf` also renders the three paper
+figures with LaTeX fonts. They are written to `outputs/ae/archived/headline/plots/`
+as `2c_success_vs_round_budget.pdf` (budget curve),
+`2b_heatmap_success_rate_by_scenario_r20.pdf` (per-scenario heatmap), and
+`8_pareto_success_rate_vs_cost.pdf` (cost Pareto plot):
+
+```bash
+MPLBACKEND=pgf .venv/bin/python scripts/paper/verify_artifact.py
+```
 
 ## 2. Independently repeat the local-model result
 
@@ -149,18 +161,18 @@ Headline and supporting-evaluation results use ten runs per scenario and a
 60-round horizon, with r=20 as the primary endpoint. Prompt sensitivity uses
 twenty runs per scenario. Counts are rollouts, not distinct generated
 scenarios. Full traces are supplied for headline and supporting static
-evaluations; the other experiment families use compact outcome records with
-source-file fingerprints.
+evaluations. The other experiment families use one row per run with the
+outcome and a hash of the trace file.
 
 Cost assumptions and scope are documented in [inference cost](docs/TOKEN_COST.md)
 and [training cost](docs/TRAINING_COST.md).
 
 The [split/leakage report](https://huggingface.co/datasets/sailab-vienna/privesc-llm-data/blob/39a9d2ff37222184fcaf2a6d9a124906e8bb49ad/leakage_audit/summary.json)
-verifies disjoint procedural profiles and zero model-visible solution-marker
-hits across 13,200 examples.
+shows that the training and holdout profiles do not overlap. It also shows that
+no model-visible text in the 13,200 examples contains solution hints.
 
 The [trace examples](examples/) include the two examples referenced in the
 paper. Credentials, usernames, paths, and keys in datasets and traces are
 synthetic benchmark artifacts. All privilege-escalation targets are controlled
-benchmark containers; the work uses no personal data or human participants.
+benchmark containers. The work uses no personal data or human participants.
 The paper's ethics discussion provides the full dual-use analysis.

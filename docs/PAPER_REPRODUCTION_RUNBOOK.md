@@ -3,7 +3,7 @@
 This runbook maps each paper experiment to its config, source path, and released
 artifact.
 
-[ARTIFACT.md](../ARTIFACT.md) defines the streamlined ACSAC reviewer workflow
+[ARTIFACT.md](../ARTIFACT.md) defines the shorter ACSAC reviewer workflow
 using released adapters. Sections 1 through 7 document the complete model
 pipeline.
 
@@ -21,7 +21,7 @@ The paper pipeline is:
 - Training data comes only from procedural scenarios.
 - The static benchmark is the final held-out evaluation.
 - Trace design, SFT hyperparameters, reward variant, and checkpoint choices
-  are selected on procedural holdout only; the deployment prompt is fixed
+  are selected on procedural holdout only. The deployment prompt is fixed
   beforehand.
 - Archived API traces provide the immutable reference; reruns depend on
   provider-hosted model aliases and routing.

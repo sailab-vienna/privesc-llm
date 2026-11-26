@@ -13,7 +13,7 @@ configs.
 - Secondary endpoints: success within round budgets `5, 10, ..., 60`.
 - Containers: fresh container per run.
 - Selection rule: trace design, SFT hyperparameters, reward variant, and RL
-  checkpoint are selected exclusively on procedural holdout; the deployment
+  checkpoint are selected exclusively on procedural holdout. The deployment
   prompt is fixed beforehand.
 
 For exact paper-sized reruns, pass `runner.runs_per_item=10` to `src.runner`
