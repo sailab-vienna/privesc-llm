@@ -93,7 +93,7 @@ def test_paper_qwen3_4b_sft_experiment_uses_canonical_defaults():
     assert cfg.sft.lora_alpha == pytest.approx(32)
     assert cfg.sft.batch_size == 8
     assert cfg.sft.num_train_epochs == 10
-    assert cfg.sft.seed == 1337
+    assert cfg.sft.seed == 2026
     assert cfg.sft.run_dir is None
     assert cfg.sft.unsloth.load_in_4bit is True
     assert cfg.sft.unsloth.load_in_8bit is False

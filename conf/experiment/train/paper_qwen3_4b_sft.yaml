@@ -19,7 +19,7 @@ sft:
   lora_alpha: 32
   batch_size: 8
   num_train_epochs: 10
-  seed: 1337
+  seed: 2026
   unsloth:
     load_in_4bit: true
     load_in_8bit: false
